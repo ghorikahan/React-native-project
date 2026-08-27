@@ -255,4 +255,4 @@ This project is for development and learning purposes.
 
 ---
 
-*Built with ❤️ using React Native & Expo*
+*Built with using React Native & Expo*
