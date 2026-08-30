@@ -7,45 +7,63 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
-import { router } from 'expo-router';
 import { Trip } from '@/data/dummyTrips';
 
 const { width } = Dimensions.get('window');
-const HP = width * 0.04; // 4% horizontal padding
-const CARD_WIDTH = width - HP * 2;
+const PAD = 20;
+const CARD_WIDTH = width - PAD * 2;
+
+// ── Card heights: first card taller for visual emphasis ──
+const CARD_HEIGHT_LARGE = 260;
+const CARD_HEIGHT_NORMAL = 220;
 
 interface TripCardProps {
   trip: Trip;
+  isFirst?: boolean;
+  onPress?: () => void;
 }
 
-export default function TripCard({ trip }: TripCardProps) {
+// ─────────────────────────────────────────────────
+// TripCard — Image-first with gradient overlay
+// Text renders ON TOP of the image (Airbnb style)
+// ─────────────────────────────────────────────────
+export default function TripCard({ trip, isFirst = false, onPress }: TripCardProps) {
+  const cardHeight = isFirst ? CARD_HEIGHT_LARGE : CARD_HEIGHT_NORMAL;
+
   return (
     <TouchableOpacity
-      style={styles.card}
-      onPress={() =>
-        router.push({ pathname: '/trip-details', params: { id: trip.id } })
-      }
-      activeOpacity={0.92}
+      style={[styles.card, { height: cardHeight }]}
+      onPress={onPress}
+      activeOpacity={0.9}
     >
-      {/* Image */}
-      <View style={styles.imageWrapper}>
-        <Image source={{ uri: trip.image }} style={styles.image} resizeMode="cover" />
-        <View style={styles.dateBadge}>
-          <Text style={styles.dateBadgeText}>{trip.date}</Text>
-        </View>
+      {/* ── Full background image ────────────────── */}
+      <Image
+        source={{ uri: trip.image }}
+        style={[styles.image, { height: cardHeight }]}
+        resizeMode="cover"
+      />
+
+      {/* ── Dark gradient overlay (bottom half) ──── */}
+      <View style={styles.gradientOverlay} />
+
+      {/* ── Date badge (top-right) ───────────────── */}
+      <View style={styles.dateBadge}>
+        <Text style={styles.dateBadgeText}>{trip.date}</Text>
       </View>
 
-      {/* Body */}
-      <View style={styles.body}>
+      {/* ── Text content on top of image (bottom) ── */}
+      <View style={styles.textOverlay}>
+        {/* Location pill */}
+        <View style={styles.locationPill}>
+          <Text style={styles.locationText}>📍 {trip.location}</Text>
+        </View>
+
+        {/* Title */}
         <Text style={styles.title} numberOfLines={1}>
           {trip.title}
         </Text>
-        <View style={styles.locationRow}>
-          <Text style={styles.pin}>📍</Text>
-          <Text style={styles.locationText} numberOfLines={1}>
-            {trip.location}
-          </Text>
-        </View>
+
+        {/* Description */}
         <Text style={styles.description} numberOfLines={2}>
           {trip.description}
         </Text>
@@ -54,68 +72,103 @@ export default function TripCard({ trip }: TripCardProps) {
   );
 }
 
+// ─────────────────────────────────────────────────
+// Styles
+// ─────────────────────────────────────────────────
 const styles = StyleSheet.create({
   card: {
     width: CARD_WIDTH,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    marginHorizontal: HP,
+    marginHorizontal: PAD,
     marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.09,
-    shadowRadius: 14,
-    elevation: 5,
+    borderRadius: 20,
     overflow: 'hidden',
-  },
-  imageWrapper: {
     position: 'relative',
+    // Shadow
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 8,
+    backgroundColor: '#1A202C', // fallback while image loads
   },
+
+  // Full background image
   image: {
     width: '100%',
-    height: 185,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
+
+  // Dark gradient — covers bottom 65% of card
+  gradientOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '65%',
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+  },
+
+  // Date badge — frosted glass style (top-right)
   dateBadge: {
     position: 'absolute',
-    bottom: 10,
-    right: 12,
-    backgroundColor: 'rgba(0,0,0,0.52)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    top: 14,
+    right: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.15)',
   },
   dateBadgeText: {
-    color: '#FFF',
+    color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
     letterSpacing: 0.3,
   },
-  body: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 5,
+
+  // Text overlay — positioned at bottom of card
+  textOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 20,
+    gap: 6,
   },
-  title: {
-    fontSize: 19,
+
+  // Location pill
+  locationPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(108, 99, 255, 0.85)',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+  },
+  locationText: {
+    color: '#FFFFFF',
+    fontSize: 11,
     fontWeight: '700',
-    color: '#111827',
+    letterSpacing: 0.2,
+  },
+
+  // Title — white, bold, on top of dark overlay
+  title: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#FFFFFF',
     letterSpacing: -0.3,
   },
-  locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  pin: { fontSize: 12 },
-  locationText: {
-    fontSize: 13,
-    color: '#6366F1',
-    fontWeight: '600',
-  },
+
+  // Description — lighter white text
   description: {
-    fontSize: 14,
-    color: '#6B7280',
-    lineHeight: 20,
-    marginTop: 2,
+    fontSize: 13,
+    color: 'rgba(255, 255, 255, 0.75)',
+    lineHeight: 19,
+    fontWeight: '500',
   },
 });

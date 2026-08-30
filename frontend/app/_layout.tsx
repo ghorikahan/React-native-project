@@ -51,6 +51,26 @@ export default function RootLayout() {
             presentation: 'fullScreenModal',
           }}
         />
+
+        {/* Contacts — full-screen modal */}
+        <Stack.Screen
+          name="contacts"
+          options={{
+            headerShown: false,
+            animation: 'slide_from_bottom',
+            presentation: 'fullScreenModal',
+          }}
+        />
+
+        {/* Clipboard — full-screen modal */}
+        <Stack.Screen
+          name="clipboard"
+          options={{
+            headerShown: false,
+            animation: 'slide_from_bottom',
+            presentation: 'fullScreenModal',
+          }}
+        />
       </Stack>
 
       <StatusBar style="auto" />

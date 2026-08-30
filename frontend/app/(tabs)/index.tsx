@@ -12,99 +12,114 @@ import {
   Dimensions,
 } from 'react-native';
 import { router } from 'expo-router';
-import { dummyTrips, Trip } from '@/data/dummyTrips';
-
-const { width } = Dimensions.get('window');
-const HP = width * 0.04; // 4% horizontal padding
+import { dummyTrips } from '@/data/dummyTrips';
 import TripCard from '@/components/TripCard';
 
-export default function HomeScreen() {
-  const [searchQuery, setSearchQuery] = useState('');
+const { width } = Dimensions.get('window');
+const PAD = 20;
 
-  const filteredTrips = dummyTrips.filter(
-    (trip) =>
-      trip.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      trip.location.toLowerCase().includes(searchQuery.toLowerCase())
+// ─────────────────────────────────────────────────
+// Home Screen — Premium Travel Dashboard
+// ─────────────────────────────────────────────────
+export default function HomeScreen() {
+  const [query, setQuery] = useState('');
+
+  const filtered = dummyTrips.filter(
+    (t) =>
+      t.title.toLowerCase().includes(query.toLowerCase()) ||
+      t.location.toLowerCase().includes(query.toLowerCase())
   );
 
-  const renderHeader = () => (
-    <View>
-      {/* ── Top Header ─────────────────────────────── */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>🌍 Travel Companion</Text>
-          <Text style={styles.headerSubtitle}>Capture your journeys</Text>
+  // ── Header + Search (scrolls with list) ────────
+  const ListHeader = () => (
+    <View style={styles.headerSection}>
+
+      {/* Top Row: Title + Avatar */}
+      <View style={styles.topRow}>
+        <View style={styles.titleGroup}>
+          <Text style={styles.greeting}>🌍 Travel Companion</Text>
+          <Text style={styles.subtitle}>Capture your journeys</Text>
         </View>
-        <TouchableOpacity style={styles.avatarContainer}>
+        <TouchableOpacity style={styles.avatarShadow}>
           <Image
-            source={{
-              uri: 'https://api.dicebear.com/7.x/thumbs/png?seed=traveler&backgroundColor=6366f1',
-            }}
+            source={{ uri: 'https://api.dicebear.com/7.x/thumbs/png?seed=traveler&backgroundColor=6366f1' }}
             style={styles.avatar}
           />
         </TouchableOpacity>
       </View>
 
-      {/* ── Search Bar ─────────────────────────────── */}
-      <View style={styles.searchContainer}>
+      {/* Search Pill */}
+      <View style={styles.searchPill}>
         <Text style={styles.searchIcon}>🔍</Text>
         <TextInput
           style={styles.searchInput}
-          placeholder="Search trips..."
-          placeholderTextColor="#9CA3AF"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
+          placeholder="Where do you want to go?"
+          placeholderTextColor="#A0AEC0"
+          value={query}
+          onChangeText={setQuery}
           returnKeyType="search"
         />
-        {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')}>
-            <Text style={styles.clearBtn}>✕</Text>
+        {query.length > 0 && (
+          <TouchableOpacity onPress={() => setQuery('')} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <Text style={styles.clearIcon}>✕</Text>
           </TouchableOpacity>
         )}
       </View>
 
-      {/* ── Section Title ──────────────────────────── */}
+      {/* Section Row */}
       <View style={styles.sectionRow}>
         <Text style={styles.sectionTitle}>Your Trips</Text>
-        <View style={styles.countBadge}>
-          <Text style={styles.countText}>{filteredTrips.length} trips</Text>
+        <View style={styles.countChip}>
+          <Text style={styles.countText}>{filtered.length}</Text>
         </View>
       </View>
     </View>
   );
 
-  const renderEmpty = () => (
-    <View style={styles.emptyContainer}>
-      <Text style={styles.emptyEmoji}>🗺️</Text>
+  // ── Empty State ────────────────────────────────
+  const EmptyState = () => (
+    <View style={styles.emptyWrap}>
+      <View style={styles.emptyIconCircle}>
+        <Text style={styles.emptyIcon}>✈️</Text>
+      </View>
       <Text style={styles.emptyTitle}>No trips yet</Text>
-      <Text style={styles.emptySubtitle}>Start capturing your travel memories</Text>
+      <Text style={styles.emptySub}>Start capturing your travel memories</Text>
       <TouchableOpacity
         style={styles.emptyBtn}
         onPress={() => router.push('/create-trip')}
+        activeOpacity={0.85}
       >
-        <Text style={styles.emptyBtnText}>Create First Trip</Text>
+        <Text style={styles.emptyBtnText}>+ Create Your First Trip</Text>
       </TouchableOpacity>
     </View>
   );
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       <FlatList
-        data={filteredTrips}
+        data={filtered}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <TripCard trip={item} />}
-        ListHeaderComponent={renderHeader}
-        ListEmptyComponent={renderEmpty}
+        renderItem={({ item, index }) => (
+          <TripCard
+            trip={item}
+            isFirst={index === 0}
+            onPress={() =>
+              router.push({ pathname: '/trip-details', params: { id: item.id } })
+            }
+          />
+        )}
+        ListHeaderComponent={<ListHeader />}
+        ListEmptyComponent={<EmptyState />}
         contentContainerStyle={[
           styles.listContent,
-          filteredTrips.length === 0 && styles.emptyGrow,
+          filtered.length === 0 && styles.listGrow,
         ]}
         showsVerticalScrollIndicator={false}
       />
 
-      {/* ── Floating Action Button ─────────────────── */}
+      {/* ── Floating Action Button ────────────────── */}
       <TouchableOpacity
         style={styles.fab}
         activeOpacity={0.85}
@@ -116,157 +131,202 @@ export default function HomeScreen() {
   );
 }
 
+// ─────────────────────────────────────────────────
+// Styles
+// ─────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  safeArea: {
+  safe: {
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
   listContent: {
-    paddingBottom: 110,
+    paddingBottom: 120,
   },
-  emptyGrow: {
+  listGrow: {
     flexGrow: 1,
   },
 
-  // Header
-  header: {
+  // ── Header Section ────────────────────────────
+  headerSection: {
+    paddingHorizontal: PAD,
+    paddingTop: 16,
+    paddingBottom: 4,
+  },
+  topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: HP,
-    paddingTop: 22,
-    paddingBottom: 8,
+    marginBottom: 22,
   },
-  headerLeft: { flex: 1 },
-  headerTitle: {
-    fontSize: 26,
+  titleGroup: {
+    flex: 1,
+  },
+  greeting: {
+    fontSize: 28,
     fontWeight: '800',
-    color: '#111827',
-    letterSpacing: -0.5,
+    color: '#1A202C',
+    letterSpacing: -0.8,
   },
-  headerSubtitle: {
-    fontSize: 14,
-    color: '#9CA3AF',
-    marginTop: 2,
+  subtitle: {
+    fontSize: 15,
+    color: '#A0AEC0',
+    marginTop: 4,
     fontWeight: '500',
+    letterSpacing: 0.1,
   },
-  avatarContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: '#6366F1',
-    marginLeft: 12,
-  },
-  avatar: { width: '100%', height: '100%' },
 
-  // Search
-  searchContainer: {
+  // Avatar with shadow ring
+  avatarShadow: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    shadowColor: '#6C63FF',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+    marginLeft: 16,
+  },
+  avatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    borderWidth: 2.5,
+    borderColor: '#6C63FF',
+  },
+
+  // ── Search Pill ───────────────────────────────
+  searchPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
-    borderRadius: 14,
-    marginHorizontal: HP,
-    marginTop: HP,
-    marginBottom: HP * 0.5,
-    paddingHorizontal: HP * 0.875,
-    paddingVertical: 12,
-    gap: 10,
+    backgroundColor: '#F7F8FA',
+    borderRadius: 28,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    marginBottom: 24,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: '#EDF2F7',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  searchIcon: { fontSize: 16 },
+  searchIcon: {
+    fontSize: 16,
+  },
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: '#111827',
-    padding: 0,
+    color: '#2D3748',
     fontWeight: '500',
+    padding: 0,
   },
-  clearBtn: { fontSize: 14, color: '#9CA3AF', fontWeight: '700' },
+  clearIcon: {
+    fontSize: 14,
+    color: '#A0AEC0',
+    fontWeight: '700',
+  },
 
-  // Section
+  // ── Section Row ───────────────────────────────
   sectionRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: HP,
-    paddingTop: HP,
-    paddingBottom: HP * 0.75,
+    marginBottom: 16,
+    gap: 10,
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#111827',
+    color: '#1A202C',
     letterSpacing: -0.3,
   },
-  countBadge: {
-    backgroundColor: '#EEF2FF',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
+  countChip: {
+    backgroundColor: '#6C63FF',
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  countText: { fontSize: 13, color: '#6366F1', fontWeight: '600' },
+  countText: {
+    fontSize: 12,
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
 
-  // Empty
-  emptyContainer: {
+  // ── Empty State ───────────────────────────────
+  emptyWrap: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: HP * 2.5,
-    paddingTop: 60,
-    gap: 10,
+    paddingTop: 48,
+    paddingHorizontal: PAD * 2,
+    gap: 12,
   },
-  emptyEmoji: { fontSize: 64, marginBottom: 8 },
+  emptyIconCircle: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: '#F0EEFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  emptyIcon: {
+    fontSize: 40,
+  },
   emptyTitle: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#111827',
+    color: '#1A202C',
     textAlign: 'center',
   },
-  emptySubtitle: {
+  emptySub: {
     fontSize: 15,
-    color: '#9CA3AF',
+    color: '#A0AEC0',
     textAlign: 'center',
     lineHeight: 22,
   },
   emptyBtn: {
-    marginTop: 16,
-    backgroundColor: '#6366F1',
+    marginTop: 12,
+    backgroundColor: '#6C63FF',
     paddingHorizontal: 28,
-    paddingVertical: 14,
-    borderRadius: 14,
-    shadowColor: '#6366F1',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-  emptyBtnText: {
-    color: '#FFF',
-    fontWeight: '700',
-    fontSize: 15,
-    letterSpacing: 0.3,
-  },
-
-  // FAB
-  fab: {
-    position: 'absolute',
-    bottom: 28,
-    right: 20,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: '#6366F1',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#6366F1',
+    paddingVertical: 15,
+    borderRadius: 16,
+    shadowColor: '#6C63FF',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.45,
+    shadowOpacity: 0.4,
     shadowRadius: 16,
     elevation: 8,
   },
+  emptyBtnText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+
+  // ── FAB ───────────────────────────────────────
+  fab: {
+    position: 'absolute',
+    bottom: 30,
+    right: PAD,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#6C63FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#6C63FF',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
+    elevation: 12,
+  },
   fabIcon: {
-    color: '#FFF',
+    color: '#FFFFFF',
     fontSize: 32,
     fontWeight: '300',
     lineHeight: 36,

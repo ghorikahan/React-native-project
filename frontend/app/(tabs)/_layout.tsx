@@ -1,7 +1,13 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Text, StyleSheet, View } from 'react-native';
 
+// ── Tab Icon helper ───────────────────────────────
+function TabIcon({ icon }: { icon: string }) {
+  return <Text style={styles.icon}>{icon}</Text>;
+}
+
+// ── Bottom Tab Navigator ──────────────────────────
 export default function TabLayout() {
   return (
     <Tabs
@@ -13,35 +19,25 @@ export default function TabLayout() {
         tabBarLabelStyle: styles.tabLabel,
       }}
     >
+      {/* Home Tab */}
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color }) => (
-            <View>
-              <TabIcon icon="🏠" />
-            </View>
-          ),
+          tabBarIcon: ({ color }) => <TabIcon icon="🏠" />,
         }}
       />
+
+      {/* Explore Tab */}
       <Tabs.Screen
         name="explore"
         options={{
           title: 'Explore',
-          tabBarIcon: ({ color }) => (
-            <View>
-              <TabIcon icon="🧭" />
-            </View>
-          ),
+          tabBarIcon: ({ color }) => <TabIcon icon="🧭" />,
         }}
       />
     </Tabs>
   );
-}
-
-function TabIcon({ icon }: { icon: string }) {
-  const { Text } = require('react-native');
-  return <Text style={{ fontSize: 22 }}>{icon}</Text>;
 }
 
 const styles = StyleSheet.create({
@@ -49,7 +45,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopColor: '#F3F4F6',
     borderTopWidth: 1,
-    height: 60,
+    height: 62,
     paddingBottom: 8,
     paddingTop: 6,
     shadowColor: '#000',
@@ -61,5 +57,8 @@ const styles = StyleSheet.create({
   tabLabel: {
     fontSize: 11,
     fontWeight: '600',
+  },
+  icon: {
+    fontSize: 22,
   },
 });

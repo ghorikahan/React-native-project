@@ -38,6 +38,18 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Travel Companion to access your camera to capture travel moments."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Travel Companion to access your location to pin your travel destinations on the map."
+        }
       ]
     ],
     "experiments": {
